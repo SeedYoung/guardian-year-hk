@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "name": "陳曉晴",
+  "brand": "守護有光",
+  "year": 2026,
+  "firstDay": "2019-06-18",
+  "families": 128,
+  "newFamilies": 36,
+  "policies": 176,
+  "coverage": 128000000,
+  "reviews": 342,
+  "claims": 18,
+  "claimPaid": 2380000,
+  "learningHours": 48,
+  "monthlyPremium": [
+    82000,
+    96000,
+    105000,
+    109000,
+    112000,
+    139000,
+    128000,
+    157000,
+    165000,
+    149000,
+    173000,
+    265000
+  ],
+  "memoryDate": "2026-08-19",
+  "memoryTime": "23:47",
+  "memoryNote": "你仍在替客戶整理理賠文件。",
+  "isDemo": true
+}
