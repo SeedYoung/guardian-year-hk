@@ -16,13 +16,12 @@ export type ReportData = {
   memoryDate: string;
   memoryTime: string;
   memoryNote: string;
-  isDemo: boolean;
 };
 
 export const demoReport: ReportData = {
   schemaVersion: 1,
   name: '陳曉晴',
-  brand: '守護有光',
+  brand: 'SalesHub',
   year: 2026,
   firstDay: '2019-06-18',
   families: 128,
@@ -37,7 +36,6 @@ export const demoReport: ReportData = {
   memoryDate: '2026-08-19',
   memoryTime: '23:47',
   memoryNote: '你仍在替客戶整理理賠文件。',
-  isDemo: true,
 };
 
 const countKeys = ['families', 'newFamilies', 'policies', 'reviews', 'claims'] as const;
@@ -73,7 +71,7 @@ export function parseReport(value: unknown): ReportData {
   return {
     schemaVersion: 1, name: String(v.name).trim(), brand: String(v.brand).trim(), year: Number(v.year),
     firstDay: v.firstDay as string, memoryDate: v.memoryDate as string, memoryTime: v.memoryTime as string,
-    memoryNote: String(v.memoryNote).trim(), isDemo: v.isDemo,
+    memoryNote: String(v.memoryNote).trim(),
     ...Object.fromEntries([...countKeys, ...amountKeys].map(key => [key, v[key]])),
     monthlyPremium: [...v.monthlyPremium],
   } as ReportData;

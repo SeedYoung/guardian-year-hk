@@ -20,7 +20,7 @@ export function ReportDialog(props: Props) {
         <p className="dialog-description">{props.data.name} · {props.data.year} 年度守護報告</p>
         <nav className="chapter-list" aria-label="章節選單">{routes.map((page, i) => <button key={page.id} aria-current={i === props.current ? 'page' : undefined} onClick={() => props.go(i)}><span className="chapter-line" />{page.title}<span>{String(i + 1).padStart(2, '0')}</span></button>)}</nav>
         <div className="menu-preferences"><label className="check-label"><input type="checkbox" checked={props.reduced} onChange={e => props.setReduced(e.target.checked)} />減少動態效果</label><button className="outline-button" onClick={props.edit}>編輯我的資料</button></div>
-        <p className="dialog-note">可上下或左右滑動、使用方向鍵，或點選繼續旅程翻頁。<br />{props.data.isDemo ? '目前為虛構示範資料，模擬完整年度情境。' : '目前為自訂資料，由使用者自行提供。'}<br />資料只儲存在目前瀏覽器。</p>
+        <p className="dialog-note">可上下或左右滑動、使用方向鍵，或點選繼續旅程翻頁。</p>
       </>}</div>
     </div>
   </dialog>;
@@ -59,7 +59,6 @@ function Editor({ data, save }: { data: ReportData; save: (data: ReportData) => 
     </div></fieldset>
     <fieldset><legend>每月首年保費 FYP（HK$）</legend><p className="field-help">年度總額由下列月份自動加總；不代表佣金或 PC。</p><div className="monthly-fields">{draft.monthlyPremium.map((n, i) => <label key={i}>{i + 1} 月<input type="number" required min="0" max="1000000000000" step=".01" value={n} onChange={e => { const next = [...draft.monthlyPremium]; next[i] = Number(e.target.value); update('monthlyPremium', next); }} /></label>)}</div><p className="premium-sum">年度合計：HK$ {money(premiumTotal(draft))}</p></fieldset>
     <fieldset><legend>一個值得記住的時刻</legend><div className="field-grid"><label>日期<input type="date" required value={draft.memoryDate} onChange={e => update('memoryDate', e.target.value)} /></label><label>時間（香港時間）<input type="time" required value={draft.memoryTime} onChange={e => update('memoryTime', e.target.value)} /></label><label className="full-width">當時，你在做甚麼？<input required maxLength={80} value={draft.memoryNote} onChange={e => update('memoryNote', e.target.value)} /></label></div></fieldset>
-    <label className="check-label"><input type="checkbox" checked={draft.isDemo} onChange={e => update('isDemo', e.target.checked)} />這是示範數據，請在報告與年度卡片標示</label>
     <p className="dialog-note">資料僅存於目前裝置的瀏覽器。下載的卡片及 JSON 才會包含你填入的內容。<br />報告期間：{draft.year}.01.01 — {draft.year}.12.31；自訂資料未經系統核實。</p>
     <div className="editor-footer"><button type="button" className="text-button" onClick={() => { setDraft({ ...demoReport, monthlyPremium: [...demoReport.monthlyPremium] }); setError(''); setNotice('已還原示範資料，按套用後生效。'); }}>還原示範</button><button className="primary-button" type="submit">套用並重看</button></div>
   </form>;

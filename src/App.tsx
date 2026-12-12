@@ -69,7 +69,7 @@ export default function App() {
   useEffect(() => {
     const next = routes[index + 1];
     if (next) { const img = new Image(); img.src = sceneSource(next.scene); }
-    document.title = `${data.brand} · ${data.year} 年度守護報告`;
+    document.title = `SalesHub · ${data.year} 年度守護報告`;
   }, [index, data.brand, data.year]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 4500); return () => clearTimeout(timer); }, [toast]);
   useEffect(() => () => { audio.current?.pause(); }, []);
@@ -92,8 +92,10 @@ export default function App() {
 
   return <div className={`report-app ${reduced ? 'reduced-motion' : ''}`} style={{ background: activeRoute.background }}>
     <header className="app-header">
-      <button className="brand" aria-label="返回年度封面" onClick={() => go(0, true)}><Icon name="star" /><span>{data.brand}</span></button>
-      <div className="header-tools"><span className="demo-label">{data.isDemo ? '示範數據' : '自訂資料'}</span><button className={`icon-button music-button ${playing ? 'playing' : ''}`} aria-label={playing ? '暫停背景音樂' : '播放背景音樂'} aria-pressed={playing} onClick={() => void toggleMusic()}><Icon name={playing ? 'music' : 'muted'} /></button><button className="icon-button" aria-label="開啟章節選單" onClick={() => openModal('menu')}><Icon name="menu" /></button></div>
+      <button className="brand" aria-label="返回年度封面" onClick={() => go(0, true)}><img className="brand-logo" src={`${import.meta.env.BASE_URL}assets/saleshub-logo.png`} alt="SalesHub" /><span className="brand-title">SalesHub</span></button>
+      <div className="header-tools">
+        
+      <button className={`icon-button music-button ${playing ? 'playing' : ''}`} aria-label={playing ? '暫停背景音樂' : '播放背景音樂'} aria-pressed={playing} onClick={() => void toggleMusic()}><Icon name={playing ? 'music' : 'muted'} /></button><button className="icon-button" aria-label="開啟章節選單" onClick={() => openModal('menu')}><Icon name="menu" /></button></div>
     </header>
     <main ref={main} className="report-stage" aria-label="年度守護報告">
       {routes.map((route, i) => <CSSTransition key={`${route.id}-${data.name}-${data.year}`} nodeRef={refs[i]} in={index === i} timeout={reduced ? 0 : { enter: 1000, exit: 650 }} classNames={route.transition} mountOnEnter unmountOnExit appear>
@@ -104,7 +106,7 @@ export default function App() {
       </CSSTransition>)}
     </main>
     <footer className="story-footer">
-      <div className="footer-left">{index === 0 ? <span className="footer-meta">{data.year} AGENT YEAR IN REVIEW</span> : <button className="nav-button" onClick={() => go(index - 1, true)}>上一頁</button>}</div>
+      <div className="footer-left">{index === 0 ? <span className="footer-meta"></span> : <button className="nav-button" onClick={() => go(index - 1, true)}>上一頁</button>}</div>
       <nav className="page-ticks" aria-label="報告頁碼">{routes.map((route, i) => <button key={route.id} className={index === i ? 'active' : ''} aria-label={`第 ${i + 1} 頁：${route.title}`} aria-current={index === i ? 'step' : undefined} onClick={() => go(i, true)}><span /></button>)}</nav>
       <div className="footer-right">{index > 0 && index < 8 && <button className="nav-button" onClick={() => go(index + 1, true)}>繼續旅程</button>}<span className="page-counter" aria-hidden="true">{String(index + 1).padStart(2, '0')} / 09</span></div>
     </footer>

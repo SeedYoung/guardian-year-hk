@@ -2,7 +2,7 @@ import { annualWord, type ReportData, money, downloadFile } from '../data/report
 
 export function AnnualCard({ data }: { data: ReportData }) {
   return <article className="annual-card" aria-label="年度守護卡片">
-    <p className="card-year">{data.year} 年度守護報告</p>
+    <p className="card-year">SalesHub年度守護報告</p>
     <p className="card-name">— {data.name} —</p>
     <h2 className="card-word">{annualWord(data)}</h2>
     <p className="card-caption">我的年度關鍵詞</p>
@@ -12,7 +12,6 @@ export function AnnualCard({ data }: { data: ReportData }) {
       <div><strong>{money(data.reviews)}</strong><span>次保單重溫</span></div>
     </div>
     <p className="card-quote">每一份信任，都有你的回音。</p>
-    <p className="card-disclosure">{data.isDemo ? '示範數據 · 非真實業績' : '自訂資料 · 由使用者提供'}</p>
   </article>;
 }
 
@@ -40,7 +39,6 @@ export async function exportAnnualCard(data: ReportData) {
   const stats = [[data.families, '個家庭'], [data.policies, '份保單'], [data.reviews, '次保單重溫']] as const;
   stats.forEach(([n, label], i) => { const x = 235 + i * 305; ctx.font = '400 64px Georgia, serif'; ctx.fillText(money(n), x, 665, 265); ctx.font = '32px "Story Serif", serif'; ctx.fillText(label, x, 720); });
   text('每一份信任，都有你的回音。', 830, 36);
-  text(data.isDemo ? '示範數據 · 非真實業績' : '自訂資料 · 由使用者提供', 1500, 26);
   text(data.brand, 1550, 24);
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('無法產生圖片。')), 'image/png'));
   downloadFile(blob, `${data.year}-${data.name}-年度守護卡片.png`);
