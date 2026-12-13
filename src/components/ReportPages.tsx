@@ -1,143 +1,286 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { annualWord, compactMoney, money, premiumTotal, tenureDays, type ReportData } from '../data/report';
-import { AnnualCard } from './AnnualCard';
+import { compactMoney, savedForOptions, serviceLabels, tenureDays, wishCustomLabel, wishOptions, type ReportData } from '../data/report';
 import { Count } from './Count';
+import { Icon } from './Icons';
 import type { SceneKind } from './Scene';
 
-export const routes: { id: string; title: string; scene: SceneKind; background: string; transition: string }[] = [
-  { id: 'cover', title: '年度序章', scene: 'coast', background: '#526595', transition: 'dissolve' },
-  { id: 'beginning', title: '還記得初心', scene: 'coast', background: '#526595', transition: 'dissolve' },
-  { id: 'families', title: '信任的形狀', scene: 'voyage', background: '#626ca4', transition: 'dissolve' },
-  { id: 'protection', title: '守護的份量', scene: 'voyage', background: '#626ca4', transition: 'depth' },
-  { id: 'promise', title: '承諾有回音', scene: 'night', background: '#233659', transition: 'dissolve' },
-  { id: 'growth', title: '一年的足跡', scene: 'night', background: '#233659', transition: 'dissolve' },
-  { id: 'memory', title: '記得的時刻', scene: 'night', background: '#233659', transition: 'dissolve' },
-  { id: 'word', title: '你的年度關鍵詞', scene: 'voyage', background: '#626ca4', transition: 'depth' },
-  { id: 'final', title: '收藏這一年的光', scene: 'night', background: '#233659', transition: 'dissolve' },
+export type ChapterId =
+  | 'cover' | 'first-call' | 'trigger' | 'customers' | 'birthdays' | 'errands'
+  | 'reviews' | 'preparation' | 'results' | 'time' | 'late-night' | 'keywords' | 'wish';
+
+export type Route = {
+  id: ChapterId;
+  title: string;
+  chapter: string | null;
+  scene: SceneKind;
+  background: string;
+  transition: string;
+};
+
+const COAST = { scene: 'coast' as SceneKind, background: '#526595' };
+const VOYAGE = { scene: 'voyage' as SceneKind, background: '#626ca4' };
+const NIGHT = { scene: 'night' as SceneKind, background: '#233659' };
+
+const base: Route[] = [
+  { id: 'cover', title: '年度序章', chapter: null, transition: 'dissolve', ...COAST },
+  { id: 'first-call', title: '第一次呼叫', chapter: '01', transition: 'dissolve', ...COAST },
+  { id: 'trigger', title: '馬上動起來', chapter: '02', transition: 'dissolve', ...COAST },
+  { id: 'customers', title: '服務過的人', chapter: '03', transition: 'depth', ...VOYAGE },
+  { id: 'birthdays', title: '記得的小事', chapter: '04', transition: 'dissolve', ...VOYAGE },
+  { id: 'errands', title: '那些瑣碎，都有回應', chapter: '05', transition: 'depth', ...VOYAGE },
+  { id: 'reviews', title: '重新看清保障', chapter: '06', transition: 'dissolve', ...NIGHT },
+  { id: 'preparation', title: '向前一步的準備', chapter: '07', transition: 'dissolve', ...NIGHT },
+  { id: 'results', title: '年度成果', chapter: null, transition: 'dissolve', ...NIGHT },
+  { id: 'time', title: '替你騰出的時間', chapter: '08', transition: 'depth', ...NIGHT },
+  { id: 'late-night', title: '那個很晚的晚上', chapter: '09', transition: 'dissolve', ...NIGHT },
+  { id: 'keywords', title: '年度關鍵詞', chapter: '10', transition: 'depth', ...VOYAGE },
+  { id: 'wish', title: '下一次，一起動起來', chapter: '11', transition: 'dissolve', ...NIGHT },
 ];
 
-type Props = { data: ReportData; reduced: boolean; start: () => void; edit: () => void; download: () => void; downloading: boolean; index: number };
+/** 年度成果為可選加頁：有可靠業績資料時，排在「向前一步的準備」之後。 */
+export function buildRoutes(showResults: boolean): Route[] {
+  return showResults ? base : base.filter(route => route.id !== 'results');
+}
+
+type Props = {
+  data: ReportData;
+  reduced: boolean;
+  index: number;
+  id: ChapterId;
+  chapter: string | null;
+  isLast: boolean;
+  start: () => void;
+  restart: () => void;
+  next: () => void;
+  edit: () => void;
+  download: () => void;
+  downloading: boolean;
+};
+
+function Eyebrow({ chapter }: { chapter: string | null }) {
+  return chapter ? <p className="chapter-eyebrow reveal" aria-hidden="true">{chapter}</p> : null;
+}
 
 function Metric({ value, unit, reduced, decimals = 0 }: { value: number; unit: string; reduced: boolean; decimals?: number }) {
   return <div className="hero-metric reveal"><Count value={value} decimals={decimals} reduced={reduced} /><span className="metric-unit">{unit}</span></div>;
 }
 
+const monthDay = (iso: string) => {
+  const d = new Date(iso + 'T00:00:00Z');
+  return `${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`;
+};
+
 function Cover({ data, start, edit }: Props) {
   return <div className="cover-copy story-copy">
     <p className="cover-year reveal">{data.year}</p>
-    <h1 className="reveal">每一份信任<br />都有你的回音</h1>
-    <p className="cover-subtitle reveal">你的年度守護報告</p>
-    <p className="cover-letter reveal">致 每一位用心守護的你<br />這一年，你讓多少個明天，更安心。</p>
+    <h1 className="reveal">從第一次呼叫，<br />到一年的服務足跡</h1>
+    <p className="cover-subtitle reveal">你的年度服務足跡</p>
+    <p className="cover-letter reveal">致 每一位把工作交到這裏的 Agent<br />這一年，需求被接住，事情被推進。</p>
     <div className="cover-actions reveal"><button className="primary-button" onClick={start}>開啟我的年度</button><button className="text-button" onClick={edit}>編輯我的資料</button></div>
   </div>;
 }
 
-function Beginning({ data, reduced }: Props) {
-  const date = new Date(data.firstDay + 'T00:00:00Z');
-  return <div className="story-copy beginning-copy">
-    <p className="story-intro reveal">還記得，第一次說「交給我」嗎？</p>
-    <h1 className="date-heading reveal">{date.getUTCFullYear()} 年 {date.getUTCMonth() + 1} 月 {date.getUTCDate()} 日</h1>
-    <p className="story-line reveal">你帶着初心，走進了這一行。</p>
-    <p className="story-body reveal">截至 {data.year} 年末，這是你守護的第</p>
+function FirstCall({ data, reduced, chapter, next }: Props) {
+  const d = new Date(data.groupCreatedDay + 'T00:00:00Z');
+  return <div className="story-copy first-call-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">還記得，第一次呼叫 Cyber 嗎？</p>
+    <h1 className="date-heading reveal">{d.getUTCFullYear()} 年 {d.getUTCMonth() + 1} 月 {d.getUTCDate()} 日</h1>
+    <p className="story-line reveal">我們在這裏，開始一起工作。</p>
+    <p className="story-body reveal">到今天，已經同行</p>
     <Metric value={tenureDays(data)} unit="天" reduced={reduced} />
-    <p className="story-body reveal">時間會走遠，<br />願意為人多走一步的你，始終如一。</p>
+    <p className="story-body reveal">一起看看，這段日子留下了甚麼。</p>
+    <button className="butterfly-button reveal" onClick={next} aria-label="點擊蝴蝶，開啟下一頁"><Icon name="butterfly" /></button>
+    <p className="data-note reveal">日期為群組建立日；天數計算至 {data.year} 年 12 月 31 日。</p>
   </div>;
 }
 
-function Families({ data, reduced }: Props) {
-  return <div className="story-copy family-copy">
-    <p className="story-intro reveal">這一年，信任慢慢有了形狀。</p>
-    <h1 className="sr-only">信任的形狀</h1>
-    <Metric value={data.families} unit="個家庭" reduced={reduced} />
-    <p className="story-line reveal">把明天，放心交給了你。</p>
-    <p className="story-body reveal">其中，有 <em>{data.newFamilies}</em> 個家庭第一次與你相遇。<br />每一次被選擇，都是一份珍貴的託付。</p>
+function Trigger({ data, reduced, chapter }: Props) {
+  const quote = '需求指令已收到，馬上動起來';
+  return <div className="story-copy trigger-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="chat-bubble reveal" aria-label={`群組回覆：${quote}`}>
+      <span aria-hidden="true">{Array.from(quote).map((char, i) => <span key={i} className="char" style={{ '--i': i } as React.CSSProperties}>{char}</span>)}</span>
+      <span className="chat-robot" aria-hidden="true">🤖</span>
+      <span className="chat-check" aria-hidden="true">✓</span>
+    </p>
+    <p className="story-line reveal">這句熟悉的回覆，<br />今年在我們的對話裏出現了</p>
+    <Metric value={data.triggerCount} unit="次" reduced={reduced} />
+    <p className="story-body reveal">每一句「動起來」，<br />都是 Cyber 開始替你把事情往前推的一刻。</p>
+    <p className="data-note reveal">次數按群組內的訊息紀錄計算。</p>
   </div>;
 }
 
-function Protection({ data, reduced }: Props) {
-  const amount = compactMoney(data.coverage);
-  return <div className="story-copy protection-copy">
-    <p className="story-intro reveal">一份保單，是一個被認真對待的明天。</p>
-    <h1 className="story-heading reveal">你讓安心，有了份量。</h1>
-    <Metric value={data.policies} unit="份有效保單" reduced={reduced} />
-    <p className="story-body reveal">承載着總共 <em>{amount.number.toLocaleString('en-HK', { maximumFractionDigits: 2 })} {amount.unit}</em> 的人壽保障。<br />數字背後，是生活繼續向前的底氣。</p>
-    <p className="data-note reveal">口徑：年末有效保單數、有效人壽保單保額總和</p>
+function Customers({ data, reduced, chapter }: Props) {
+  return <div className="story-copy customers-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">一個群組，連接著許多份信任。</p>
+    <p className="story-line reveal">今年，我們協助你跟進了</p>
+    <Metric value={data.customers} unit="位客戶" reduced={reduced} />
+    <p className="story-body reveal">從一次查詢，到一項申請，<br />每個名字背後，都有需要認真處理的事。</p>
+    <p className="data-note reveal">客戶數使用去重後的人數。</p>
   </div>;
 }
 
-function PromisePage({ data, reduced }: Props) {
-  const amount = compactMoney(data.claimPaid);
-  return <div className="story-copy promise-copy">
-    <p className="story-intro reveal">真正的守護，發生在被需要的時候。</p>
-    <h1 className="story-heading reveal">「放心，我在。」</h1>
-    <Metric value={data.reviews} unit="次保單重溫" reduced={reduced} />
-    <p className="story-body reveal">你協助跟進了 <em>{data.claims}</em> 宗已賠付理賠，<br />見證 <em>{amount.number.toLocaleString('en-HK', { maximumFractionDigits: 2 })} {amount.unit}</em> 的承諾，化為支持。</p>
-    <p className="story-body quiet reveal">保單上的文字，因為你的在場而有了溫度。</p>
-    <p className="data-note reveal">理賠金額指年度內已賠付總額；保單重溫按完成次數計</p>
+function Birthdays({ data, reduced, chapter }: Props) {
+  return <div className="story-copy birthdays-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">有些重要的日子，值得被記得。</p>
+    <p className="story-line reveal">今年，Cyber 為你整理了</p>
+    <Metric value={data.birthdayReminders} unit="次客戶生日提醒" reduced={reduced} />
+    <p className="story-body reveal">把日子記好，<br />讓你的一句祝福，來得剛剛好。</p>
+    {data.birthdayMessages > 0 && <p className="story-body quiet reveal">並準備了 <em>{data.birthdayMessages}</em> 份祝福文案。</p>}
+    <p className="data-note reveal">依實際發送的生日提醒紀錄統計。</p>
   </div>;
 }
 
-function Growth({ data, reduced }: Props) {
-  const [selected, setSelected] = useState(() => data.monthlyPremium.indexOf(Math.max(...data.monthlyPremium)));
-  const max = Math.max(...data.monthlyPremium);
-  const total = compactMoney(premiumTotal(data));
-  return <div className="growth-layout">
-    <div className="story-copy growth-copy">
-      <p className="story-intro reveal">每一個月，你都向前走了一點。</p>
-      <h1 className="story-heading reveal">山海之間，看見你的成長。</h1>
-      <div className="growth-total reveal"><Count value={total.number} decimals={total.number % 1 ? 1 : 0} reduced={reduced} /><span>{total.unit}</span></div>
-      <p className="story-body reveal">年度首年保費（FYP）<span className="separator">·</span>進修 <em>{data.learningHours}</em> 小時</p>
+function Errands({ data, reduced, chapter }: Props) {
+  return <div className="story-copy errands-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">你的工作，有很多種「幫我看看」。</p>
+    <p className="story-line reveal">查資料、改保單、追補件、跟續保……</p>
+    <p className="story-body reveal">今年，我們一起處理了</p>
+    <Metric value={data.servicesDone} unit="件事" reduced={reduced} />
+    <div className="service-grid reveal">{serviceLabels.map((label, i) => <div className="service-tile" key={label}><strong>{data.serviceBreakdown[i]}</strong><span>{label}</span></div>)}</div>
+    <p className="story-body reveal">你交代的每一件小事，<br />都是客戶服務的一部分。</p>
+    <p className="data-note reveal">四類為代表服務，數字依已完成紀錄統計。</p>
+  </div>;
+}
+
+function Reviews({ data, reduced, chapter }: Props) {
+  return <div className="story-copy reviews-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">有些服務，從重新看一遍開始。</p>
+    <p className="story-line reveal">今年，我們協助完成了</p>
+    <div className="prep-list reveal">
+      <div className="prep-row"><Count value={data.policyReviews} reduced={reduced} /><span>份保單重溫</span></div>
+      <div className="prep-row"><Count value={data.policyDocs} reduced={reduced} /><span>份保單資料整理</span></div>
     </div>
-    <div className="mountain-chart reveal" aria-label="每月首年保費圖表">
-      <p className="chart-value" aria-live="polite">{selected + 1} 月<span>HK$ {money(data.monthlyPremium[selected])}</span></p>
-      <div className="mountains">{data.monthlyPremium.map((value, i) => <button key={i} className={`mountain ${selected === i ? 'selected' : ''}`} style={{ '--peak': `${max > 0 ? Math.max(8, value / max * 100) : 8}%`, '--delay': `${i * .07}s` } as React.CSSProperties} aria-label={`${i + 1} 月首年保費 ${money(value)} 港元`} aria-pressed={selected === i} onClick={() => setSelected(i)}>
-        <svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id={`peak-${i}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffdcac" /><stop offset="1" stopColor="#8b8abd" stopOpacity=".15" /></linearGradient></defs><path d="M0 200C20 200 24 15 50 8C76 15 80 200 100 200Z" fill={`url(#peak-${i})`} /></svg><span>{i + 1}月</span>
-      </button>)}</div>
-      <p className="data-note">點選山峰，查看每個月的足跡 · FYP 為首年保費，非佣金或 PC</p>
+    <p className="story-body reveal">把分散的資訊整理好，<br />讓你與客戶的下一次對話，更有準備。</p>
+    <p className="data-note reveal">依實際交付的保單重溫和資料整理紀錄統計。</p>
+  </div>;
+}
+
+function Preparation({ data, reduced, chapter }: Props) {
+  return <div className="story-copy prep-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">每一次專業對話背後，<br />都有提前做好的準備。</p>
+    <div className="prep-list reveal">
+      <div className="prep-row"><Count value={data.proposals} reduced={reduced} /><span>份計劃書及報告</span></div>
+      <div className="prep-row"><Count value={data.qaCount} reduced={reduced} /><span>次產品知識問答</span></div>
+      <div className="prep-row"><Count value={data.underwriting} reduced={reduced} /><span>次核保資料整理及個案支援</span></div>
     </div>
+    <p className="story-body reveal">Cyber 把資料和文件備好，<br />陪你走到下一次與客戶見面的時刻。</p>
+    <p className="data-note reveal">數字依實際交付及對話紀錄統計。</p>
   </div>;
 }
 
-function Memory({ data }: Props) {
-  const date = new Date(data.memoryDate + 'T00:00:00Z');
-  return <div className="story-copy memory-copy">
-    <p className="story-intro reveal">有一個時刻，值得被記住。</p>
-    <p className="memory-date reveal">{date.getUTCMonth() + 1} 月 {date.getUTCDate()} 日</p>
-    <h1 className="memory-time reveal">{data.memoryTime}</h1>
-    <p className="story-line reveal">{data.memoryNote}</p>
-    <p className="story-body reveal">城市有自己的節奏，<br />而你，願意為一份信任多停留片刻。</p>
-    <p className="data-note reveal">此時刻由使用者提供，並非系統行為追蹤</p>
-  </div>;
-}
-
-function Word({ data }: Props) {
-  const word = annualWord(data);
-  return <div className="story-copy word-copy">
-    <p className="story-intro reveal">{data.name}，你的年度關鍵詞是</p>
-    <h1 className="annual-word reveal">{word}</h1>
-    <p className="story-line reveal">{word === '在場' ? '把每一句「我在」，變成日常。' : word === '同行' ? '每一段新旅程，都有人與你同行。' : '每一份用心，都有自己的光。'}</p>
-    <p className="story-body reveal">不是每一道光，都需要耀眼。<br />能讓人安心的光，就已經很了不起。</p>
-    <p className="data-note reveal">按家庭數、新增家庭及保單重溫次數產生年度關鍵詞</p>
-  </div>;
-}
-
-function Finale({ data, download, start, downloading }: Props) {
-  return <div className="final-layout">
-    <div className="final-copy">
-      <h1 className="reveal">把這一年的光<br />好好收藏。</h1>
-      <p className="story-body reveal">{data.name}，謝謝你始終用心。</p>
-      <div className="final-actions reveal"><button className="primary-button" disabled={downloading} onClick={download}>{downloading ? '正在製作卡片…' : '下載年度卡片'}</button><button className="text-button" onClick={start}>再看一次</button></div>
+function Results({ data, reduced }: Props) {
+  const premium = compactMoney(data.newPremium);
+  return <div className="story-copy results-copy">
+    <p className="story-intro reveal">這一年，你的努力留下了成果。</p>
+    <div className="prep-list reveal">
+      <div className="prep-row"><Count value={data.newOrders} reduced={reduced} /><span>份新保單</span></div>
+      <div className="prep-row"><Count value={premium.number} decimals={premium.number % 1 ? 1 : 0} reduced={reduced} /><span>{premium.unit} · 已生效新單保費</span></div>
     </div>
-    <div className="card-wrap reveal"><AnnualCard data={data} /></div>
+    <p className="story-body reveal">從最初的構思，到最後的落實，<br />恭喜你，走過了這些重要時刻。</p>
+    <p className="data-note reveal">保費為已生效新單保費，口徑以公司確認為準，不代表佣金或 PC。</p>
   </div>;
 }
 
-const components = [Cover, Beginning, Families, Protection, PromisePage, Growth, Memory, Word, Finale];
+function TimeSaved({ data, reduced, chapter }: Props) {
+  const [picked, setPicked] = useState('');
+  return <div className="story-copy time-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">你的時間，值得留給重要的人和事。</p>
+    <p className="story-line reveal">整理文件、查找資料、追蹤進度……</p>
+    <p className="story-body reveal">今年，Cyber 估算為你節省了</p>
+    <Metric value={data.hoursSaved} unit="小時" reduced={reduced} />
+    <p className="story-line reveal">這些時間，你最想留給誰？</p>
+    <div className="choice-row reveal" role="group" aria-label="這些時間想留給誰">{savedForOptions.map(option => <button key={option} className="chip" aria-pressed={picked === option} onClick={() => setPicked(option)}>{option}</button>)}</div>
+    {picked && <p className="choice-reply" role="status">這些時間，留給{picked}。</p>}
+    <p className="data-note reveal">按各類服務的標準處理時間估算，並非實際工時紀錄。</p>
+  </div>;
+}
+
+function LateNight({ data, chapter }: Props) {
+  return <div className="story-copy memory-copy late-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">今年，有一次，我們聊到了</p>
+    <p className="memory-time reveal">{data.lateTime}</p>
+    <p className="memory-date reveal">{monthDay(data.lateDate)}</p>
+    <p className="story-line reveal">那天，你正在跟進<br />{data.lateTopic}。</p>
+    <p className="story-body reveal">回頭看，這一年留下的，<br />除了數字，還有你認真工作的模樣。</p>
+    <p className="data-note reveal">日期、時間及主題取自當次真實對話，並非系統行為追蹤。</p>
+  </div>;
+}
+
+function Keywords({ data, chapter }: Props) {
+  const [active, setActive] = useState('');
+  const { list, weight } = useMemo(() => {
+    const counts = data.keywords.map(k => k.count);
+    const max = Math.max(...counts, 1);
+    const min = Math.min(...counts);
+    return {
+      list: data.keywords,
+      weight: (count: number) => (max === min ? .5 : (count - min) / (max - min)),
+    };
+  }, [data.keywords]);
+  const current = list.find(k => k.word === active);
+  const topThree = [...list].sort((a, b) => b.count - a.count).slice(0, 3).map(k => k.word);
+  return <div className="story-copy keywords-copy">
+    <Eyebrow chapter={chapter} />
+    <p className="story-intro reveal">如果把這一年的對話，<br />濃縮成 {list.length} 個關鍵詞……</p>
+    <p className="story-line reveal">你的服務足跡，會是這個模樣。</p>
+    <div className="keyword-cloud reveal" role="group" aria-label="年度關鍵詞">{list.map((k, i) => <button key={k.word} className={`keyword ${topThree.includes(k.word) ? 'top' : ''}`} style={{ '--w': weight(k.count), '--i': topThree.indexOf(k.word) } as React.CSSProperties} aria-pressed={active === k.word} onClick={() => setActive(k.word)}>{k.word}</button>)}</div>
+    <p className="keyword-reply" role="status">{current ? `今年提及 ${current.count} 次` : '點選任何一個詞，看看它出現了多少次。'}</p>
+    <p className="data-note reveal">展示本人問詢最多的 {list.length} 個關鍵詞，最大的三個會依次亮起。</p>
+  </div>;
+}
+
+function Wish({ data, chapter, download, downloading, restart }: Props) {
+  const [choice, setChoice] = useState('');
+  const [custom, setCustom] = useState(false);
+  const [own, setOwn] = useState('');
+  const received = Boolean(choice) || (custom && own.trim().length > 0);
+  return <div className="story-copy wish-copy">
+    <Eyebrow chapter={chapter} />
+    <h1 className="wish-heading reveal">今年，謝謝你每一次<br />呼叫 Cyber。</h1>
+    <p className="story-line reveal">明年，你希望我們再替你做好哪一件事？</p>
+    <div className="wish-row reveal" role="group" aria-label="明年的期待">
+      {wishOptions.map(option => <button key={option} className="chip" aria-pressed={choice === option} onClick={() => { setChoice(option); setCustom(false); }}>{option}</button>)}
+      <button className="chip" aria-pressed={custom} onClick={() => { setCustom(value => !value); setChoice(''); }}>{wishCustomLabel}</button>
+    </div>
+    {custom && <input className="wish-input" maxLength={40} placeholder="寫下你的想法…" value={own} onChange={e => setOwn(e.target.value)} aria-label="我的想法" />}
+    {received && <p className="wish-reply" role="status">你的期待，Cyber 收到了。<br />新的一年，繼續一起動起來。</p>}
+    <div className="final-actions reveal">
+      <button className="primary-button" disabled={downloading} onClick={download}>{downloading ? '正在製作卡片…' : '分享我的服務足跡'}</button>
+      <button className="text-button" onClick={restart}>再看一次</button>
+    </div>
+    <p className="data-note reveal">{data.name}，各項數字分別計算，未經系統核實。</p>
+  </div>;
+}
+
+const components: Record<ChapterId, (props: Props) => JSX.Element> = {
+  cover: Cover,
+  'first-call': FirstCall,
+  trigger: Trigger,
+  customers: Customers,
+  birthdays: Birthdays,
+  errands: Errands,
+  reviews: Reviews,
+  preparation: Preparation,
+  results: Results,
+  time: TimeSaved,
+  'late-night': LateNight,
+  keywords: Keywords,
+  wish: Wish,
+};
 
 export function ReportPage(props: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const Component = components[props.index];
+  const Component = components[props.id];
   useEffect(() => {
     if (props.reduced) return;
     const ctx = gsap.context(() => { gsap.from('.reveal', { opacity: 0, y: 18, duration: 1.1, delay: .12, stagger: .12, ease: 'power3.out', clearProps: 'opacity,transform' }); }, ref);

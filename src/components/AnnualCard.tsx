@@ -1,17 +1,17 @@
-import { annualWord, type ReportData, money, downloadFile } from '../data/report';
+import { type ReportData, money, downloadFile } from '../data/report';
+
+const stats = (data: ReportData) => [[data.customers, '位客戶'], [data.servicesDone, '件事'], [data.hoursSaved, '小時']] as const;
 
 export function AnnualCard({ data }: { data: ReportData }) {
-  return <article className="annual-card" aria-label="年度守護卡片">
-    <p className="card-year">SalesHub年度守護報告</p>
+  return <article className="annual-card" aria-label="年度服務足跡卡片">
+    <p className="card-year">SalesHub 年度服務足跡</p>
     <p className="card-name">— {data.name} —</p>
-    <h2 className="card-word">{annualWord(data)}</h2>
-    <p className="card-caption">我的年度關鍵詞</p>
+    <h2 className="card-word short">服務足跡</h2>
+    <p className="card-caption">這一年，需求被接住，事情被推進。</p>
     <div className="card-stats">
-      <div><strong>{money(data.families)}</strong><span>個家庭</span></div>
-      <div><strong>{money(data.policies)}</strong><span>份保單</span></div>
-      <div><strong>{money(data.reviews)}</strong><span>次保單重溫</span></div>
+      {stats(data).map(([value, label]) => <div key={label}><strong>{money(value)}</strong><span>{label}</span></div>)}
     </div>
-    <p className="card-quote">每一份信任，都有你的回音。</p>
+    <p className="card-quote">新的一年，繼續一起動起來。</p>
   </article>;
 }
 
@@ -32,14 +32,13 @@ export async function exportAnnualCard(data: ReportData) {
   ctx.strokeStyle = '#fff1d8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(32, 32, 1016, 1556, 22); ctx.stroke();
   ctx.fillStyle = '#fff1d8'; ctx.textAlign = 'center';
   const text = (s: string, y: number, size: number, family = '"Story Serif", "PMingLiU", serif') => { ctx.font = `400 ${size}px ${family}`; ctx.fillText(s, 540, y, 930); };
-  text(`${data.year} 年度守護報告`, 140, 48);
-  text(`— ${data.name} —`, 235, 42);
-  text(annualWord(data), 455, 188);
-  text('我的年度關鍵詞', 535, 36);
-  const stats = [[data.families, '個家庭'], [data.policies, '份保單'], [data.reviews, '次保單重溫']] as const;
-  stats.forEach(([n, label], i) => { const x = 235 + i * 305; ctx.font = '400 64px Georgia, serif'; ctx.fillText(money(n), x, 665, 265); ctx.font = '32px "Story Serif", serif'; ctx.fillText(label, x, 720); });
-  text('每一份信任，都有你的回音。', 830, 36);
+  text(`${data.year} 年度服務足跡`, 140, 46);
+  text(`— ${data.name} —`, 230, 40);
+  text('服務足跡', 430, 132);
+  text('這一年，需求被接住，事情被推進。', 520, 32);
+  stats(data).forEach(([n, label], i) => { const x = 235 + i * 305; ctx.font = '400 60px Georgia, serif'; ctx.fillText(money(n), x, 665, 260); ctx.font = '30px "Story Serif", serif'; ctx.fillText(label, x, 716); });
+  text('新的一年，繼續一起動起來。', 830, 34);
   text(data.brand, 1550, 24);
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('無法產生圖片。')), 'image/png'));
-  downloadFile(blob, `${data.year}-${data.name}-年度守護卡片.png`);
+  downloadFile(blob, `${data.year}-${data.name}-年度服務足跡.png`);
 }

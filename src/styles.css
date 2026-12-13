@@ -37,3 +37,144 @@
 @media(max-height:720px) and (max-width:700px){.cover-copy{top:16%}.cover-year{font-size:21px;margin-bottom:5px}.cover-copy h1{font-size:34px;line-height:1.4}.cover-subtitle{font-size:21px;margin-top:10px}.cover-letter{font-size:14px;margin-top:16px}.cover-actions{margin-top:22px;gap:12px}.primary-button{min-height:48px;font-size:18px;min-width:205px}.story-copy{top:18%}.story-intro{font-size:16px}.hero-metric .count{font-size:84px}.story-body{font-size:15px;line-height:1.8}.story-line{font-size:23px}.family-copy .story-body{font-size:14px;line-height:1.9}.family-copy .story-line{font-size:23px}.protection-copy .story-heading{font-size:25px}.promise-copy .story-heading{font-size:26px}.promise-copy .story-body{font-size:14px;margin-top:15px}.promise-copy .quiet{font-size:14px;margin-top:16px}.data-note{font-size:11px;margin-top:16px}.beginning-copy .count{font-size:75px}.beginning-copy .story-body{margin-top:14px;font-size:14px}.date-heading{font-size:25px}.memory-time{font-size:80px;line-height:1.5}.memory-date{margin-top:14px}.memory-copy .story-line{font-size:23px}.memory-copy .story-body{font-size:15px}.annual-word{font-size:108px;line-height:1.65}.word-copy .story-body{font-size:15px}.word-copy .story-line{font-size:21px}.growth-copy .story-heading{font-size:23px}.growth-total .count{font-size:64px}.growth-copy .story-body{font-size:14px}.mountain-chart{height:22%;bottom:20%}.final-layout{inset:14% 8% 14%;gap:14px}.final-copy h1{font-size:25px}.final-copy .story-body{font-size:13px;margin-top:6px}.card-wrap{height:43dvh}.final-actions{bottom:-3%}.final-actions .primary-button{min-height:44px;font-size:16px}.story-footer{padding-bottom:12px}}
 @media(max-width:700px){.family-copy{top:16%}}
 @media(prefers-reduced-motion:reduce){.stars i,.wave-layer,.mountain svg{animation:none}}
+
+/* ================= 年度服務足跡：章節樣式 ================= */
+.chapter-eyebrow{font:400 14px/1 Georgia,serif;letter-spacing:.34em;color:rgba(255,241,216,.6);margin-bottom:20px}
+.trigger-copy,.customers-copy,.birthdays-copy,.errands-copy,.reviews-copy,.prep-copy,.results-copy,.time-copy,.keywords-copy,.wish-copy{max-width:84%}
+.first-call-copy{top:16%}
+.trigger-copy{top:15%}
+.customers-copy{top:20%}
+.birthdays-copy{top:20%}
+.errands-copy{top:15%}
+.reviews-copy{top:17%}
+.prep-copy{top:13%}
+.results-copy{top:17%}
+.time-copy{top:15%}
+.keywords-copy{top:14%}
+.wish-copy{top:13%}
+.late-copy{top:16%}
+.trigger-copy .count,.customers-copy .count,.birthdays-copy .count,.errands-copy .count,.time-copy .count{font-size:clamp(62px,7.4vw,116px)}
+.first-call-copy .count{font-size:clamp(66px,7.8vw,112px)}
+.first-call-copy .hero-metric{margin:6px 0 4px}
+.first-call-copy .story-body{margin-top:16px}
+.first-call-copy .data-note{margin-top:14px}
+.data-note{text-shadow:0 1px 10px rgba(19,42,81,.5)}
+.trigger-copy .story-body,.customers-copy .story-body,.birthdays-copy .story-body,.errands-copy .story-body,.reviews-copy .story-body,.prep-copy .story-body,.results-copy .story-body,.time-copy .story-body{margin-top:18px}
+.trigger-copy .data-note,.customers-copy .data-note,.birthdays-copy .data-note,.errands-copy .data-note,.reviews-copy .data-note,.prep-copy .data-note,.results-copy .data-note,.time-copy .data-note,.keywords-copy .data-note,.wish-copy .data-note{margin-top:18px}
+.butterfly-button{display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;margin-top:24px;border:1px solid rgba(255,241,216,.5);border-radius:50%;background:none;transition:background .25s,transform .25s;animation:butterfly-float 5.5s ease-in-out infinite}
+.butterfly-button svg{width:27px;height:27px}
+.butterfly-button:hover{background:rgba(255,241,216,.14);transform:translateY(-2px)}
+@keyframes butterfly-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+.chat-bubble{display:flex;align-items:center;gap:12px;max-width:100%;width:fit-content;padding:16px 24px;border-radius:20px 20px 20px 6px;background:rgba(255,241,216,.14);border:1px solid rgba(255,241,216,.34);font:400 clamp(18px,1.9vw,26px)/1.6 var(--serif);letter-spacing:.03em;margin-bottom:26px}
+.chat-bubble .char{opacity:0;animation:char-in .42s ease forwards;animation-delay:calc(var(--i) * .06s)}
+.chat-robot{font-size:.82em;opacity:.9}
+.chat-check{color:var(--accent);font-size:.9em}
+@keyframes char-in{to{opacity:1}}
+.reduced-motion .chat-bubble .char{opacity:1!important;animation:none!important}
+.service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 2px;max-width:880px}
+.service-tile{display:flex;flex-direction:column;gap:4px;padding:12px 16px;border:1px solid rgba(255,241,216,.28);border-radius:12px;background:rgba(255,241,216,.07);min-width:0}
+.service-tile strong{font:400 clamp(26px,2.8vw,40px)/1.1 Georgia,serif}
+.service-tile span{font:400 clamp(13px,1.15vw,16px)/1.5 "Microsoft JhengHei",system-ui,sans-serif;color:var(--muted);letter-spacing:.04em}
+.prep-list{margin:22px 0 2px;max-width:940px}
+.prep-row{display:flex;align-items:baseline;gap:22px;padding:14px 0;border-bottom:1px solid rgba(255,241,216,.2)}
+.prep-row:first-child{border-top:1px solid rgba(255,241,216,.2)}
+.prep-row .count{font-size:clamp(40px,4.2vw,62px);letter-spacing:-.03em;min-width:2.4em;text-align:right}
+.prep-row>span{font:400 clamp(17px,1.55vw,22px)/1.5 var(--serif);letter-spacing:.04em}
+.choice-row,.wish-row{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0;max-width:900px}
+.chip{border:1px solid rgba(255,241,216,.45);border-radius:99px;background:rgba(255,241,216,.06);padding:10px 22px;font:400 clamp(15px,1.4vw,19px)/1.5 var(--serif);letter-spacing:.04em;transition:background .2s,border-color .2s,transform .2s}
+.chip:hover{background:rgba(255,241,216,.15);transform:translateY(-1px)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:rgba(255,219,175,.2);color:#fff8ec}
+.choice-reply{margin-top:16px;font:400 clamp(16px,1.5vw,21px)/1.6 var(--serif);letter-spacing:.05em;color:var(--accent)}
+.wish-heading{font:400 clamp(28px,3.4vw,52px)/1.5 var(--serif);letter-spacing:.03em}
+.wish-copy .story-line{font-size:clamp(22px,2.3vw,32px);margin-top:16px}
+.wish-reply{margin-top:20px;font:400 clamp(18px,1.8vw,24px)/1.7 var(--serif);letter-spacing:.05em;color:var(--accent)}
+.wish-input{display:block;margin-top:16px;width:min(520px,100%);background:rgba(255,241,216,.08);border:1px solid rgba(255,241,216,.4);border-radius:10px;padding:12px 16px;color:var(--cream);font:400 16px/1.5 "Microsoft JhengHei",system-ui,sans-serif}
+.wish-input::placeholder{color:var(--muted)}
+.keyword-cloud{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin:24px 0 14px;max-width:1010px}
+.keyword{border:0;background:none;padding:2px 4px;font:400 calc(17px + var(--w) * 26px)/1.35 var(--serif);letter-spacing:.04em;color:rgba(255,241,216,.86);transition:color .25s,transform .25s,text-shadow .3s}
+.keyword:hover{color:var(--accent);transform:translateY(-2px)}
+.keyword[aria-pressed="true"]{color:#fff6e3;text-shadow:0 0 22px #ffdbaf80}
+.keyword.top{color:var(--accent);text-shadow:0 0 26px #ffdbaf4d;animation:word-glow 6s ease-in-out infinite;animation-delay:calc(var(--i) * .8s)}
+@keyframes word-glow{0%,100%{opacity:.84}50%{opacity:1}}
+.keyword-reply{margin-top:6px;min-height:1.6em;font:400 clamp(15px,1.4vw,19px)/1.5 var(--serif);letter-spacing:.05em;color:var(--muted)}
+.wish-copy .final-actions{margin-top:34px}
+.card-word.short{font-size:13cqw;line-height:1.4;letter-spacing:.1em}
+.editor-dialog textarea{display:block;width:100%;min-width:0;border:1px solid #fff1d844;border-radius:7px;background:#ffffff09;padding:11px 12px;color:var(--cream);font:400 16px/1.75 "Microsoft JhengHei",system-ui,sans-serif;resize:vertical;color-scheme:dark}
+.editor-dialog textarea:focus{border-color:var(--accent)}
+
+@media(max-height:720px) and (min-width:701px){
+  .first-call-copy{top:14%}.trigger-copy{top:11%}.customers-copy{top:15%}.birthdays-copy{top:15%}
+  .errands-copy{top:11%}.reviews-copy{top:13%}.prep-copy{top:10%}.results-copy{top:12%}
+  .time-copy{top:11%}.keywords-copy{top:10%}.wish-copy{top:9%}.late-copy{top:14%}
+  .chapter-eyebrow{font-size:12px;margin-bottom:14px}
+  .first-call-copy .count{font-size:74px}
+  .first-call-copy .story-body{margin-top:10px}
+  .first-call-copy .data-note{margin-top:10px}
+  .first-call-copy .butterfly-button{margin-top:10px;width:46px;height:46px}
+  .service-grid{gap:9px;margin:14px 0 0}
+  .prep-row{padding:9px 0}.prep-row .count{font-size:36px}.prep-row>span{font-size:17px}
+  .service-tile{padding:8px 13px}.service-tile strong{font-size:25px}
+  .chat-bubble{padding:11px 18px;font-size:18px;margin-bottom:16px}
+  .trigger-copy .count,.customers-copy .count,.birthdays-copy .count,.errands-copy .count,.time-copy .count{font-size:80px}
+  .keyword{font-size:calc(14px + var(--w) * 19px)}.keyword-cloud{gap:5px 18px;margin:16px 0 10px}
+  .wish-heading{font-size:30px}.wish-copy .story-line{font-size:20px;margin-top:10px}
+  .chip{padding:8px 16px;font-size:15px}.wish-copy .final-actions{margin-top:22px}
+}
+
+@media(max-width:700px){
+  .chapter-eyebrow{font-size:11px;margin-bottom:12px}
+  .trigger-copy,.customers-copy,.birthdays-copy,.errands-copy,.reviews-copy,.prep-copy,.results-copy,.time-copy,.keywords-copy,.wish-copy{left:9%;max-width:84%}
+  .brand{max-width:46%}
+  .demo-label{font-size:11px;letter-spacing:0}
+  .cover-copy h1{font-size:clamp(28px,7.8vw,42px)}
+  .first-call-copy{top:13%}
+  .first-call-copy .count{font-size:clamp(60px,17vw,84px)}
+  .first-call-copy .hero-metric{margin:2px 0}
+  .first-call-copy .story-body{margin-top:12px}
+  .first-call-copy .story-line{font-size:22px}
+  .first-call-copy .data-note{margin-top:12px;font-size:11px}
+  .first-call-copy .butterfly-button{margin-top:14px}
+  .first-call-copy .story-intro{margin-bottom:10px}
+  .first-call-copy{top:16%}.trigger-copy{top:12%}.customers-copy{top:17%}.birthdays-copy{top:17%}
+  .errands-copy{top:12%}.reviews-copy{top:14%}.prep-copy{top:11%}.results-copy{top:14%}
+  .time-copy{top:13%}.keywords-copy{top:12%}.wish-copy{top:11%}.late-copy{top:16%}
+  .trigger-copy .count,.customers-copy .count,.birthdays-copy .count,.errands-copy .count,.time-copy .count{font-size:clamp(60px,18vw,88px)}
+  .butterfly-button{width:46px;height:46px;margin-top:18px}.butterfly-button svg{width:23px;height:23px}
+  .chat-bubble{padding:11px 15px;border-radius:15px 15px 15px 5px;font-size:15px;gap:7px;margin-bottom:18px}
+  .service-grid{gap:7px;margin:13px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .service-tile{padding:8px 11px;border-radius:9px;gap:2px}
+  .service-tile strong{font-size:21px}
+  .service-tile span{font-size:11px;letter-spacing:0}
+  .prep-list{margin:13px 0 0}
+  .prep-row{padding:9px 0;gap:13px}
+  .prep-row .count{font-size:32px;min-width:1.9em}
+  .prep-row>span{font-size:14px;line-height:1.5}
+  .choice-row,.wish-row{gap:7px;margin:15px 0 0}
+  .chip{padding:8px 13px;font-size:13px;letter-spacing:0}
+  .choice-reply{font-size:15px;margin-top:11px}
+  .wish-heading{font-size:23px;line-height:1.6}
+  .wish-copy .story-line{font-size:18px;line-height:1.7;margin-top:11px}
+  .wish-input{font-size:15px;padding:10px 12px;min-height:44px;margin-top:12px}
+  .wish-reply{font-size:16px;margin-top:14px}
+  .wish-copy .final-actions{position:static;bottom:auto;left:auto;right:auto;justify-content:flex-start;margin-top:22px;gap:18px;flex-wrap:wrap}
+  .wish-copy .final-actions .primary-button{min-width:0;min-height:46px;font-size:16px;padding:10px 20px}
+  .wish-copy .final-actions .text-button{font-size:15px}
+  .keyword-cloud{gap:5px 13px;margin:15px 0 9px}
+  .keyword{font-size:calc(14px + var(--w) * 15px);padding:1px 2px}
+  .keyword-reply{font-size:13px}
+  .late-copy .memory-time{font-size:clamp(68px,21vw,98px)}
+  .late-copy .story-line{font-size:22px}
+  .late-copy .memory-date{font-size:19px;margin-top:14px}
+}
+
+@media(max-height:720px) and (max-width:700px){
+  .story-copy{top:15%}
+  .trigger-copy{top:11%}.errands-copy{top:10%}.prep-copy{top:9%}.keywords-copy{top:10%}.wish-copy{top:9%}
+  .chat-bubble{font-size:13px;padding:9px 13px;margin-bottom:14px}
+  .prep-row{padding:7px 0}.prep-row .count{font-size:28px}.prep-row>span{font-size:13px}
+  .service-tile strong{font-size:19px}
+  .trigger-copy .count,.customers-copy .count,.birthdays-copy .count,.errands-copy .count,.time-copy .count{font-size:70px}
+  .keyword{font-size:calc(13px + var(--w) * 13px)}
+  .wish-heading{font-size:21px}.wish-copy .story-line{font-size:17px}
+  .wish-copy .final-actions{margin-top:16px}
+}

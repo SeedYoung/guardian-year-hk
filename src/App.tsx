@@ -1,14 +1,12 @@
-import { createRef, useCallback, useEffect, useRef, useState } from 'react';
+import { createRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Hammer from 'hammerjs';
 import { CSSTransition } from 'react-transition-group';
 import { readReport, saveReport, type ReportData } from './data/report';
-import { ReportPage, routes } from './components/ReportPages';
+import { ReportPage, buildRoutes } from './components/ReportPages';
 import { Scene, sceneSource } from './components/Scene';
 import { Icon } from './components/Icons';
 import { ReportDialog } from './components/ReportDialog';
 import { exportAnnualCard } from './components/AnnualCard';
-
-const refs = routes.map(() => createRef<HTMLElement>());
 
 export default function App() {
   const [data, setData] = useState(readReport);
@@ -23,14 +21,19 @@ export default function App() {
   const main = useRef<HTMLElement>(null);
   const audio = useRef<HTMLAudioElement>();
   const trigger = useRef<HTMLElement | null>(null);
-  const activeRoute = routes[index];
+  const deepLinked = useRef(false);
+  const routes = useMemo(() => buildRoutes(data.showResults), [data.showResults]);
+  const refs = useMemo(() => routes.map(() => createRef<HTMLElement>()), [routes]);
+  const total = routes.length;
+  const safeIndex = Math.min(index, total - 1);
+  const activeRoute = routes[safeIndex];
 
   const go = useCallback((target: number, force = false) => {
-    if (target < 0 || target >= routes.length || (!force && Date.now() < lockedUntil.current)) return;
+    if (target < 0 || target >= total || (!force && Date.now() < lockedUntil.current)) return;
     if (target === current.current) return;
     lockedUntil.current = Date.now() + 650;
     current.current = target; setIndex(target);
-  }, []);
+  }, [total]);
 
   const openModal = (value: 'menu' | 'edit') => { trigger.current = document.activeElement as HTMLElement; setModal(value); };
   const closeModal = useCallback(() => { setModal(null); requestAnimationFrame(() => trigger.current?.focus()); }, []);
@@ -48,7 +51,7 @@ export default function App() {
       if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key)) { event.preventDefault(); go(current.current + 1); }
       if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); go(current.current - 1); }
       if (event.key === 'Home') { event.preventDefault(); go(0); }
-      if (event.key === 'End') { event.preventDefault(); go(routes.length - 1); }
+      if (event.key === 'End') { event.preventDefault(); go(total - 1); }
     };
     let accumulated = 0;
     let lastWheel = 0;
@@ -64,13 +67,20 @@ export default function App() {
     document.addEventListener('keydown', key);
     el.addEventListener('wheel', wheel, { passive: false });
     return () => { hammer.destroy(); document.removeEventListener('keydown', key); el.removeEventListener('wheel', wheel); };
-  }, [go, modal]);
+  }, [go, modal, total]);
 
   useEffect(() => {
-    const next = routes[index + 1];
+    if (deepLinked.current) return;
+    deepLinked.current = true;
+    const page = Number(new URLSearchParams(location.search).get('page'));
+    if (Number.isInteger(page) && page > 0 && page < total) { current.current = page; setIndex(page); }
+  }, [total]);
+
+  useEffect(() => {
+    const next = routes[safeIndex + 1];
     if (next) { const img = new Image(); img.src = sceneSource(next.scene); }
-    document.title = `SalesHub · ${data.year} 年度守護報告`;
-  }, [index, data.brand, data.year]);
+    document.title = `SalesHub · ${data.year} 年度服務足跡`;
+  }, [safeIndex, routes, data.brand, data.year]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 4500); return () => clearTimeout(timer); }, [toast]);
   useEffect(() => () => { audio.current?.pause(); }, []);
 
@@ -81,37 +91,37 @@ export default function App() {
   }
   async function download() {
     setDownloading(true);
-    try { await exportAnnualCard(data); setToast('年度卡片已下載，願這道光陪你走向新一年。'); }
+    try { await exportAnnualCard(data); setToast('服務足跡卡片已下載，願這一年被好好收藏。'); }
     catch (err) { setToast((err as Error).message || '下載未成功，請重試。'); }
     finally { setDownloading(false); }
   }
   function applyData(next: ReportData) {
     const persisted = saveReport(next); setData(next); go(0, true); closeModal();
-    setToast(persisted ? '已更新。開啟屬於你的年度旅程。' : '已更新本次報告；目前瀏覽器無法儲存資料，請匯出 JSON 留存。');
+    setToast(persisted ? '已更新。開啟屬於你的年度服務足跡。' : '已更新本次報告；目前瀏覽器無法儲存資料，請匯出 JSON 留存。');
   }
 
   return <div className={`report-app ${reduced ? 'reduced-motion' : ''}`} style={{ background: activeRoute.background }}>
     <header className="app-header">
       <button className="brand" aria-label="返回年度封面" onClick={() => go(0, true)}><img className="brand-logo" src={`${import.meta.env.BASE_URL}assets/saleshub-logo.png`} alt="SalesHub" /><span className="brand-title">SalesHub</span></button>
       <div className="header-tools">
-        
-      <button className={`icon-button music-button ${playing ? 'playing' : ''}`} aria-label={playing ? '暫停背景音樂' : '播放背景音樂'} aria-pressed={playing} onClick={() => void toggleMusic()}><Icon name={playing ? 'music' : 'muted'} /></button><button className="icon-button" aria-label="開啟章節選單" onClick={() => openModal('menu')}><Icon name="menu" /></button></div>
+        <span className="demo-label">{data.isDemo ? '示範數據' : ''}</span>
+        <button className={`icon-button music-button ${playing ? 'playing' : ''}`} aria-label={playing ? '暫停背景音樂' : '播放背景音樂'} aria-pressed={playing} onClick={() => void toggleMusic()}><Icon name={playing ? 'music' : 'muted'} /></button><button className="icon-button" aria-label="開啟章節選單" onClick={() => openModal('menu')}><Icon name="menu" /></button></div>
     </header>
-    <main ref={main} className="report-stage" aria-label="年度守護報告">
-      {routes.map((route, i) => <CSSTransition key={`${route.id}-${data.name}-${data.year}`} nodeRef={refs[i]} in={index === i} timeout={reduced ? 0 : { enter: 1000, exit: 650 }} classNames={route.transition} mountOnEnter unmountOnExit appear>
-        <section ref={refs[i]} className={`report-page page-${route.id}`} aria-hidden={index !== i} inert={index !== i ? '' : undefined} style={{ zIndex: index === i ? 2 : 1, pointerEvents: index === i ? 'auto' : 'none' }}>
+    <main ref={main} className="report-stage" aria-label="年度服務足跡">
+      {routes.map((route, i) => <CSSTransition key={`${route.id}-${data.name}-${data.year}`} nodeRef={refs[i]} in={safeIndex === i} timeout={reduced ? 0 : { enter: 1000, exit: 650 }} classNames={route.transition} mountOnEnter unmountOnExit appear>
+        <section ref={refs[i]} className={`report-page page-${route.id}`} aria-hidden={safeIndex !== i} inert={safeIndex !== i ? '' : undefined} style={{ zIndex: safeIndex === i ? 2 : 1, pointerEvents: safeIndex === i ? 'auto' : 'none' }}>
           <Scene kind={route.scene} />
-          <ReportPage index={i} data={data} reduced={reduced} start={() => go(i === 8 ? 0 : 1, true)} edit={() => openModal('edit')} download={() => void download()} downloading={downloading} />
+          <ReportPage index={i} id={route.id} chapter={route.chapter} isLast={i === total - 1} data={data} reduced={reduced} start={() => go(1, true)} restart={() => go(0, true)} next={() => go(i + 1, true)} edit={() => openModal('edit')} download={() => void download()} downloading={downloading} />
         </section>
       </CSSTransition>)}
     </main>
     <footer className="story-footer">
-      <div className="footer-left">{index === 0 ? <span className="footer-meta"></span> : <button className="nav-button" onClick={() => go(index - 1, true)}>上一頁</button>}</div>
-      <nav className="page-ticks" aria-label="報告頁碼">{routes.map((route, i) => <button key={route.id} className={index === i ? 'active' : ''} aria-label={`第 ${i + 1} 頁：${route.title}`} aria-current={index === i ? 'step' : undefined} onClick={() => go(i, true)}><span /></button>)}</nav>
-      <div className="footer-right">{index > 0 && index < 8 && <button className="nav-button" onClick={() => go(index + 1, true)}>繼續旅程</button>}<span className="page-counter" aria-hidden="true">{String(index + 1).padStart(2, '0')} / 09</span></div>
+      <div className="footer-left">{safeIndex === 0 ? <span className="footer-meta"></span> : <button className="nav-button" onClick={() => go(safeIndex - 1, true)}>上一頁</button>}</div>
+      <nav className="page-ticks" aria-label="報告頁碼">{routes.map((route, i) => <button key={route.id} className={safeIndex === i ? 'active' : ''} aria-label={`第 ${i + 1} 頁：${route.title}`} aria-current={safeIndex === i ? 'step' : undefined} onClick={() => go(i, true)}><span /></button>)}</nav>
+      <div className="footer-right">{safeIndex > 0 && safeIndex < total - 1 && <button className="nav-button" onClick={() => go(safeIndex + 1, true)}>繼續旅程</button>}<span className="page-counter" aria-hidden="true">{String(safeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span></div>
     </footer>
-    <p className="sr-only" role="status" aria-live="polite">第 {index + 1} 頁，共 9 頁：{activeRoute.title}</p>
-    {modal && <ReportDialog key={modal} mode={modal} data={data} current={index} reduced={reduced} close={closeModal} edit={() => setModal('edit')} go={target => { go(target, true); closeModal(); }} save={applyData} setReduced={setReduced} />}
+    <p className="sr-only" role="status" aria-live="polite">第 {safeIndex + 1} 頁，共 {total} 頁：{activeRoute.title}</p>
+    {modal && <ReportDialog key={modal} mode={modal} data={data} current={safeIndex} routes={routes} reduced={reduced} close={closeModal} edit={() => setModal('edit')} go={target => { go(target, true); closeModal(); }} save={applyData} setReduced={setReduced} />}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;
 }
