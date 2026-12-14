@@ -104,7 +104,6 @@ export default function App() {
     <header className="app-header">
       <button className="brand" aria-label="返回年度封面" onClick={() => go(0, true)}><img className="brand-logo" src={`${import.meta.env.BASE_URL}assets/saleshub-logo.png`} alt="SalesHub" /><span className="brand-title">SalesHub</span></button>
       <div className="header-tools">
-        <span className="demo-label">{data.isDemo ? '示範數據' : ''}</span>
         <button className={`icon-button music-button ${playing ? 'playing' : ''}`} aria-label={playing ? '暫停背景音樂' : '播放背景音樂'} aria-pressed={playing} onClick={() => void toggleMusic()}><Icon name={playing ? 'music' : 'muted'} /></button><button className="icon-button" aria-label="開啟章節選單" onClick={() => openModal('menu')}><Icon name="menu" /></button></div>
     </header>
     <main ref={main} className="report-stage" aria-label="年度服務足跡">

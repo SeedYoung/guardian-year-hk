@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { demoReport, downloadFile, keywordsToText, parseReport, serviceLabels, textToKeywords, type ReportData } from '../data/report';
+import { demoReport, downloadFile, keywordsToText, maxKeywords, parseReport, serviceLabels, textToKeywords, type ReportData } from '../data/report';
 import type { Route } from './ReportPages';
 import { Icon } from './Icons';
 
@@ -67,7 +67,7 @@ function Editor({ data, save }: { data: ReportData; save: (data: ReportData) => 
       {serviceLabels.map((label, i) => <label key={label}>{label}<input type="number" min="0" max="100000000" step="1" required value={draft.serviceBreakdown[i]} onChange={e => { const next = [...draft.serviceBreakdown]; next[i] = Number(e.target.value); update('serviceBreakdown', next); }} /></label>)}
     </div></fieldset>
     <fieldset><legend>那個很晚的晚上</legend><div className="field-grid"><label>日期<input type="date" required value={draft.lateDate} onChange={e => update('lateDate', e.target.value)} /></label><label>時間（香港時間）<input type="time" required value={draft.lateTime} onChange={e => update('lateTime', e.target.value)} /></label><label className="full-width">那天，你在跟進甚麼？<input required maxLength={40} value={draft.lateTopic} onChange={e => update('lateTopic', e.target.value)} /></label></div></fieldset>
-    <fieldset><legend>年度關鍵詞</legend><p className="field-help">每行一個，格式為「詞語 次數」，最多 30 個。預設展示 20 個，最大的三個會依次亮起。</p><label className="full-width">關鍵詞清單<textarea rows={8} value={keywordsText} onChange={e => { setKeywordsText(e.target.value); setError(''); }} spellCheck={false} /></label></fieldset>
+    <fieldset><legend>年度關鍵詞</legend><p className="field-help">每行一個，格式為「詞語 次數」，最多 {maxKeywords} 個。示範報告有 {demoReport.keywords.length} 個詞，字級反映提及次數。</p><label className="full-width">關鍵詞清單<textarea rows={8} value={keywordsText} onChange={e => { setKeywordsText(e.target.value); setError(''); }} spellCheck={false} /></label></fieldset>
     <fieldset><legend>年度成果（可選加頁）</legend><div className="field-grid">
       {numberField('newOrders', '已生效新單數', true)}{numberField('newPremium', '已生效新單保費（HK$）')}
       <label className="check-label full-width"><input type="checkbox" checked={draft.showResults} onChange={e => update('showResults', e.target.checked)} />在「向前一步的準備」之後顯示年度成果頁</label>

@@ -90,13 +90,46 @@
 .wish-reply{margin-top:20px;font:400 clamp(18px,1.8vw,24px)/1.7 var(--serif);letter-spacing:.05em;color:var(--accent)}
 .wish-input{display:block;margin-top:16px;width:min(520px,100%);background:rgba(255,241,216,.08);border:1px solid rgba(255,241,216,.4);border-radius:10px;padding:12px 16px;color:var(--cream);font:400 16px/1.5 "Microsoft JhengHei",system-ui,sans-serif}
 .wish-input::placeholder{color:var(--muted)}
-.keyword-cloud{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin:24px 0 14px;max-width:1010px}
-.keyword{border:0;background:none;padding:2px 4px;font:400 calc(17px + var(--w) * 26px)/1.35 var(--serif);letter-spacing:.04em;color:rgba(255,241,216,.86);transition:color .25s,transform .25s,text-shadow .3s}
-.keyword:hover{color:var(--accent);transform:translateY(-2px)}
-.keyword[aria-pressed="true"]{color:#fff6e3;text-shadow:0 0 22px #ffdbaf80}
-.keyword.top{color:var(--accent);text-shadow:0 0 26px #ffdbaf4d;animation:word-glow 6s ease-in-out infinite;animation-delay:calc(var(--i) * .8s)}
-@keyframes word-glow{0%,100%{opacity:.84}50%{opacity:1}}
-.keyword-reply{margin-top:6px;min-height:1.6em;font:400 clamp(15px,1.4vw,19px)/1.5 var(--serif);letter-spacing:.05em;color:var(--muted)}
+
+.story-copy.keywords-copy {
+  inset: max(80px, 10%) 8% max(84px, 10%);
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 3%;
+}
+.page-keywords .scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, #19294940, #18294d94);
+}
+.keyword-figure { width: min(100%, 86dvh, 840px); justify-self: center; text-align: center; }
+.keyword-cloud {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 368 / 302;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.keyword {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--angle));
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--cream);
+  font: 600 1em/1 "Noto Sans HK", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-synthesis: weight;
+  text-orientation: upright;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px #24355970;
+}
+.keyword-major { font-weight: 900; }
+.keyword-medium { font-weight: 800; }
+.keyword:hover, .keyword[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .15em; }
+.keyword-reply { margin-top: 12px; min-height: 1.6em; font: 400 clamp(14px,1.3vw,18px)/1.6 var(--serif); color: var(--cream); }
 .wish-copy .final-actions{margin-top:34px}
 .card-word.short{font-size:13cqw;line-height:1.4;letter-spacing:.1em}
 .editor-dialog textarea{display:block;width:100%;min-width:0;border:1px solid #fff1d844;border-radius:7px;background:#ffffff09;padding:11px 12px;color:var(--cream);font:400 16px/1.75 "Microsoft JhengHei",system-ui,sans-serif;resize:vertical;color-scheme:dark}
@@ -116,7 +149,6 @@
   .service-tile{padding:8px 13px}.service-tile strong{font-size:25px}
   .chat-bubble{padding:11px 18px;font-size:18px;margin-bottom:16px}
   .trigger-copy .count,.customers-copy .count,.birthdays-copy .count,.errands-copy .count,.time-copy .count{font-size:80px}
-  .keyword{font-size:calc(14px + var(--w) * 19px)}.keyword-cloud{gap:5px 18px;margin:16px 0 10px}
   .wish-heading{font-size:30px}.wish-copy .story-line{font-size:20px;margin-top:10px}
   .chip{padding:8px 16px;font-size:15px}.wish-copy .final-actions{margin-top:22px}
 }
@@ -159,8 +191,6 @@
   .wish-copy .final-actions{position:static;bottom:auto;left:auto;right:auto;justify-content:flex-start;margin-top:22px;gap:18px;flex-wrap:wrap}
   .wish-copy .final-actions .primary-button{min-width:0;min-height:46px;font-size:16px;padding:10px 20px}
   .wish-copy .final-actions .text-button{font-size:15px}
-  .keyword-cloud{gap:5px 13px;margin:15px 0 9px}
-  .keyword{font-size:calc(14px + var(--w) * 15px);padding:1px 2px}
   .keyword-reply{font-size:13px}
   .late-copy .memory-time{font-size:clamp(68px,21vw,98px)}
   .late-copy .story-line{font-size:22px}
@@ -174,7 +204,26 @@
   .prep-row{padding:7px 0}.prep-row .count{font-size:28px}.prep-row>span{font-size:13px}
   .service-tile strong{font-size:19px}
   .trigger-copy .count,.customers-copy .count,.birthdays-copy .count,.errands-copy .count,.time-copy .count{font-size:70px}
-  .keyword{font-size:calc(13px + var(--w) * 13px)}
   .wish-heading{font-size:21px}.wish-copy .story-line{font-size:17px}
   .wish-copy .final-actions{margin-top:16px}
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .story-copy.keywords-copy {
+    inset: max(68px, 10%) 5% max(70px, 9%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(12px, 3vh, 30px);
+  }
+  .keyword-intro { align-self: stretch; padding-inline: 4%; }
+  .keyword-intro .story-line { font-size: clamp(19px, 5.2vw, 29px); }
+  .keyword-intro .story-line br { display: none; }
+  .keyword-figure { width: min(100%, 62dvh); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .story-copy.keywords-copy { inset: 54px 7% 52px; }
+  .keyword-figure { width: min(100%, calc((100dvh - 146px) * 1.21)); }
+  .keyword-intro .story-line { font-size: clamp(20px, 5vh, 26px); }
+  .keyword-intro .story-intro { font-size: 16px; }
 }
